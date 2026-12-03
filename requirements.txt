@@ -1,0 +1,4 @@
+# All imports in httpd.py are part of the Python standard library on Python <= 3.12.
+# Python 3.13 removed the standard-library `cgi` module (PEP 594), which
+# httpd.py uses for multipart form parsing (cgi.FieldStorage).
+legacy-cgi>=2.6; python_version >= "3.13"
