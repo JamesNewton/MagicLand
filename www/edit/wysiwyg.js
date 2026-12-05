@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // --- Editor & Preview Elements ---
     const filePathInput = document.getElementById('file-path-input');
     const openFileBtn = document.getElementById('open-file-btn');
+    const saveFileBtn = document.getElementById('save-file-btn');
     const titleEl = document.getElementById('title');
     const descriptionEl = document.getElementById('description');
     const htmlPreviewEl = document.getElementById('html-preview');
@@ -222,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /**
-     * Loads a file from httpd.py's do_download endpoint into the editor.
+     * Loads a file from the server into the editor.
      */
     async function openFile() {
         const filePath = filePathInput.value.trim();
@@ -250,8 +251,28 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    async function saveFile(){
+        const filePath = filePathInput.value.trim();
+        if (!filePath) {
+            alert('Please enter a file path.');
+            return;
+        }
+        var formData = new FormData();
+        formData.append("data", new Blob([descriptionEl.innerHTML], { type: 'text/html' }), filePath);
+        const response = await fetch("/edit", {
+            method: "POST",
+            body: formData
+        });
+        if (response.ok) {
+            alert('File saved successfully.');
+        } else {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+    }
+
     // --- Event Listeners ---
 
+    saveFileBtn.addEventListener('click', saveFile);
     openFileBtn.addEventListener('click', openFile);
     filePathInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
