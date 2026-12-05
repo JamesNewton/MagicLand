@@ -251,7 +251,11 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_download(self, query):
         # Extract name (query params are lists in Python, take first element)
-        name = query.get("edit", query.get("download"))[0]
+        values = query.get("edit") or query.get("download")
+        if not values or not values[0]:
+            self.send_error(400, "Missing file path")
+            return
+        name = values[0]
         
         filename = self.translate_path(name)
         
